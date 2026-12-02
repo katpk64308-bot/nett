@@ -1,0 +1,87 @@
+   VERSÃO PC (computador com mouse) — deixa tudo maior
+   Só vale para telas grandes com mouse; o celular não é afetado.
+   Para ajustar o tamanho geral, mude só o valor de --z abaixo
+   (1 = tamanho do celular, 1.5 = 50% maior, 2 = o dobro...).
+   ===================================================================== */
+@media (min-width: 1000px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+  :root { --z: 1.5; }
+}
+@media (min-width: 1500px) and (min-height: 820px) and (hover: hover) and (pointer: fine) {
+  :root { --z: 1.75; }
+}
+@media (min-width: 1800px) and (min-height: 980px) and (hover: hover) and (pointer: fine) {
+  :root { --z: 2; }
+}
+@media (min-width: 2400px) and (min-height: 1300px) and (hover: hover) and (pointer: fine) {
+  :root { --z: 2.6; }
+}
+
+@media (min-width: 1000px) and (min-height: 600px) and (hover: hover) and (pointer: fine) {
+
+  .nameplate,
+  .controls,
+  .team-active-card,
+  .team-next {
+    zoom: var(--z);
+  }
+  .controls {
+    width: min(42vw / var(--z), 400px) !important;
+    max-width: none !important;
+  }
+  .action-row button { min-height: 30px; cursor: pointer; }
+
+  body.mobile-version .pokemon.enemy {
+    width: 30vh !important;
+    height: 30vh !important;
+    top: 9% !important;
+    right: 9% !important;
+  }
+  body.mobile-version .pokemon.player {
+    width: 42vh !important;
+    height: 42vh !important;
+    left: 9% !important;
+    bottom: 13% !important;
+  }
+
+  #mobileFullscreenButton { zoom: var(--z); }
+
+  .team-setup-box,
+  .mp-box,
+  .sell-confirm-box,
+  .shop-confirm-box {
+    zoom: var(--z);
+  }
+  .team-setup-box, .mp-box { max-height: calc(92dvh / var(--z)); }
+
+  .game-menu,
+  .game-menu.open,
+  .item-inventory,
+  .inventory.open,
+  .pokemon-details,
+  .type-chart,
+  .pokenet {
+    zoom: var(--z);
+    width: calc(100vw / var(--z)) !important;
+    height: calc(100dvh / var(--z)) !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    max-width: none !important;
+  }
+  .inventory.open .inventory-list {
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    max-width: 900px;
+  }
+
+  .team-roster { zoom: var(--z); max-height: calc(40dvh / var(--z)); }
+
+  .mp-modal:not(.account-modal) > .mp-box {
+    width: calc(100vw / var(--z)) !important;
+    height: calc(100dvh / var(--z)) !important;
+    max-height: calc(100dvh / var(--z)) !important;
+    max-width: none !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    box-sizing: border-box;
+  }
+  .mp-modal:not(.account-modal) { overflow: hidden; }
+}

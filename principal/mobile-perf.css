@@ -1,0 +1,53 @@
+/* ===== DESEMPENHO NO CELULAR =====
+   Só vale em telas de toque / telas pequenas. No PC nada muda.
+   Para desligar: apague a linha de mobile-perf.css no Jogar.html. */
+@media (hover: none) and (pointer: coarse), (max-width: 900px) {
+
+  /* 1) Vidro fosco (backdrop-filter) é o efeito mais caro em GPU de celular.
+        Os painéis já têm fundo quase opaco, então quase não se nota a diferença. */
+  *, *::before, *::after {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  /* 2) Sombra (drop-shadow) em cima do GIF animado obriga a refazer o filtro a cada quadro.
+        Shiny/RGB continuam com o filtro de cor deles (não entram nessa regra). */
+  .pokemon:not(.rgb-poke):not(.duo-shiny),
+  .arena .raid-partner-sprite:not(.rgb-poke) {
+    filter: none;
+    -webkit-filter: none;
+  }
+
+  /* 3) Brilhos infinitos que animam box-shadow (repintam o tempo todo) */
+  .ultra-item,
+  #mainMenu #menuEvents[data-n]::after,
+  #skillsModal .hab-card:has(.hab-slotbadge) { animation: none !important; }
+  .ultra-item .shop-icon,
+  #exitMenu #playButton::after,
+  .ev-rgb-card::before { animation: none !important; }
+
+  /* 4) Isola a arena: mudanças dentro dela não forçam o resto da tela a se redesenhar */
+  .arena { contain: layout paint; }
+}
+
+/* Aba em segundo plano: pausa as animações */
+html.aba-oculta *, html.aba-oculta *::before, html.aba-oculta *::after {
+  animation-play-state: paused !important;
+}
+
+/* ===== LISTA GRANDE DE POKÉMON (milhares de cards) =====
+   O navegador só calcula layout/pintura dos cards que aparecem na tela; os de fora ficam "dormindo".
+   overflow-clip-margin mantém o brilho/sombra dos cards (favorito, shiny, raridade) sem cortar. */
+#inventoryList .inventory-pokemon {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 110px;
+  overflow-clip-margin: 18px;
+}
+
+/* ===== TELAS DE ESCOLHER POKÉMON (raid / duelo / equipe) com milhares de cards =====
+   Mesma ideia do inventário: só os cards que aparecem na tela são calculados/pintados. */
+.mp-choices .mp-choice[data-id] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+  overflow-clip-margin: 12px;
+}

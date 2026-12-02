@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8">
+  <script>
+    try {
+      if (!localStorage.getItem("pokemonPlayerName")?.trim() || !localStorage.getItem("contaUid")) {
+        document.documentElement.classList.add("account-required");
+      }
+    } catch (_) {
+      document.documentElement.classList.add("account-required");
+    }
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <link rel="stylesheet" href="principal/style.css?v=g16">
+  <link rel="stylesheet" href="principal/mobile-perf.css?v=p2b">
+  <script src="principal/js/dialogos.js?v=r0511a"></script>
+  <script src="principal/js/mobile-perf.js?v=p1b"></script>
+  <script src="principal/js/teclado-virtual.js?v=kb3" defer></script>
+  <title>Pokémon Mobile</title>
+</head>
+
+<body class="mobile-version">
+  <div id="audioStart" role="button" tabindex="0" style="position:fixed;inset:0;z-index:99999;display:grid;place-items:center;background:rgba(0,0,0,.86);color:#fff;font:800 20px sans-serif;letter-spacing:1px;text-align:center;touch-action:manipulation;cursor:pointer">TOQUE PARA COMEÇAR</div>
+  <script>
+    (function () {
+      var d = document.getElementById("audioStart");
+      if (!d) return;
+      d.addEventListener("click", function () {
+        window.__toqueInicial = true;
+        try {
+          var r = document.documentElement, pedir = r.requestFullscreen || r.webkitRequestFullscreen;
+          var ehPC = window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches;
+          if (pedir && !ehPC) {
+            var x = pedir.call(r);
+            var travar = function () { try { screen.orientation.lock("landscape").catch(function () {}); } catch (e) {} };
+            if (x && x.then) x.then(travar).catch(function () {}); else travar();
+          }
+        } catch (e) {}
+        d.remove();
+      });
+    })();
+  </script>
+  <button id="mobileFullscreenButton" type="button" aria-label="Ativar tela cheia" title="Tela cheia">⛶</button>
+  <section id="sellConfirm" class="sell-confirm" aria-hidden="true">
+    <div class="sell-confirm-box" role="dialog" aria-modal="true" aria-labelledby="sellConfirmTitle">
+      <h2 id="sellConfirmTitle">CONFIRMAR VENDA</h2>
+      <p id="sellConfirmText">Tem certeza que deseja vender este Pokémon?</p>
+      <div class="sell-confirm-actions">
+        <button id="confirmSellButton" type="button">SIM, VENDER</button>
+        <button id="cancelSellButton" type="button">N&Atilde;O</button>
+      </div>
+    </div>
+  </section>
+  <main class="game">
+    <section id="itemInventory" class="item-inventory"><button id="closeItemInventory" type="button">×</button><h2>INVENTÁRIO DE ITENS</h2><div class="item-summary"><p id="coinCount">Moedas: 0</p><p id="itemDiamondCount">Diamantes: 0</p></div><p class="item-hint">Toque em um item para usá-lo em um Pokémon.</p><div id="itemList"></div></section>
+
+    <section id="achievementsPanel" class="item-inventory achievements-panel"><button id="closeAchievements" type="button">×</button><h2>CONQUISTAS</h2><p id="achievementsSummary" class="achievements-summary"></p><div id="achievementsList"></div></section>
+    <section id="dailyPanel" class="item-inventory daily-panel"><button id="closeDaily" type="button">×</button><h2>MISSÃO DIÁRIA</h2><div id="dailyBody"></div></section>
+    <section id="hunterPanel" class="item-inventory daily-panel hunter-panel"><button id="closeHunter" type="button">×</button><h2>HUNTER</h2><div id="hunterBody"></div></section>
+    <section id="recoverMenu" class="item-inventory"><button id="closeRecover" type="button">×</button><h2>RECUPERAR</h2><p>Coloque aqui seus Pokémon para recuperar vida e energia. Eles ficam fora do inventário até estarem totalmente curados ou você retirá-los.</p><h3>Disponíveis</h3><div id="recoverAvailable" class="recover-list"></div><h3>Em recuperação</h3><div id="recoverActive" class="recover-list"></div></section>
+    <section id="shop" class="item-inventory"><button id="closeShop" type="button">×</button><h2>LOJA</h2><p id="shopCoins">Moedas: 0</p><p id="honraLoja" class="honra-info"></p><p id="shopRefreshTimer">Atualiza em 30:00</p><p id="shopDiamonds">💠 Diamantes: 0</p><div class="shop-diamond-actions"><button id="shopRefreshButton" type="button">🔄 ATUALIZAR (15 💠)</button><button id="shopDiamondBox" type="button">📦 CAIXA DIAMANTE (35 💠)</button></div><div id="shopList" class="shop-list"></div></section>
+    <section id="honraPanel" class="item-inventory honra-panel"><button id="closeHonra" type="button">×</button><h2 id="honraTitulo">HONRA</h2>
+      <div class="honra-bar"><span id="honraBarraFill"></span><i class="honra-marca" title="30"></i><b id="honraBarraTexto">50%</b></div>
+      <div id="honraEfeitos" class="honra-efeitos"></div>
+      <h3 class="honra-bolas-titulo">POKÉBOLAS</h3><div id="honraBolas" class="honra-bolas"></div></section>
+    <section id="eventsPanel" class="item-inventory events-panel"><button id="closeEvents" type="button" aria-label="Voltar">×</button><h2>EVENTOS</h2><div id="eventsBody"></div></section>
+    <section id="mainMenu" class="game-menu"><button id="closeMenu" type="button">×</button><h2>MENU</h2><button id="menuInventory" type="button">INVENTÁRIO</button><button id="menuRecover" type="button">RECUPERAR</button><button id="menuShop" type="button">LOJA</button><button id="menuItems" type="button">ITENS</button><button id="menuEvents" type="button">EVENTOS</button><button id="menuExit" type="button">SAIR</button></section>
+    <section id="regionsPanel" class="item-inventory regions-panel"><button id="closeRegions" type="button" aria-label="Voltar">×</button><h2>ESCOLHA A REGIÃO</h2><div id="regionsInfo" class="regions-info"></div><div id="regionsGrid" class="regions-grid"></div></section>
+    <section id="exitMenu" class="game-menu"><button id="menuConfig" type="button" aria-label="Configurações da conta">⚙️</button><h2>MENU PRINCIPAL</h2><p id="exitMenuSub" class="menu-sub"></p><button id="playButton" type="button">JOGAR</button><button id="multiplayerButton" type="button">MULTIPLAYER</button><button id="achievementsButton" type="button">CONQUISTAS</button><button id="extrasButton" type="button">EXTRAS</button></section>
+    <section id="extrasMenu" class="game-menu"><button id="closeExtras" type="button">×</button><h2>EXTRAS</h2><button id="pokedexButton" type="button">POKÉDEX</button><button id="playersButton" type="button">JOGADORES</button><button id="dailyButton" type="button">MISSÕES</button><button id="hunterButton" type="button">HUNTER</button><div class="extras-sec">COMO JOGAR</div><button id="tutorialButton" type="button">TUTORIAL</button><div class="extras-sec">AJUDE O JOGO</div><button id="bugButton" type="button">REPORTAR BUGS</button><button id="sugButton" type="button">SUGESTÃO</button></section>
+    <section id="playersPanel" class="item-inventory players-panel"><button id="closePlayers" type="button">×</button><h2>JOGADORES</h2><div id="playersBody"></div></section>
+    <section id="bugPanel" class="item-inventory fb-panel"><button id="closeBug" type="button">×</button><h2>REPORTAR BUGS</h2><div id="bugBody"></div></section>
+    <section id="sugPanel" class="item-inventory fb-panel"><button id="closeSug" type="button">×</button><h2>SUGESTÃO</h2><div id="sugBody"></div></section>
+    <section id="pokemonDetails" class="pokemon-details">
+      <button id="closeDetails" type="button">×</button>
+      <button id="favoriteButton" type="button">☆ FAVORITAR</button>
+      <img id="detailsSprite" class="details-sprite" src="" alt="Pokémon selecionado">
+      <h2 id="detailsName">Pokémon</h2>
+      <div id="detailsTypes" class="details-types"></div>
+      <span id="detailsLevel">LEVEL 1</span>
+      <p id="detailsStats">Vida: 0<br>Energia: 0<br>XP: 0/100<br>Level: 1</p>
+      <p id="detailsMega"></p>
+      <div id="detailsMegaCard"></div>
+      <p id="detailsRecovery" style="display:none"></p>
+      <button id="equipButton" type="button">EQUIPAR</button>
+      <button id="sellButton" type="button">VENDER</button>
+      <h3>Pontos de UP: <span id="detailsPoints">0</span></h3>
+      <div class="upgrade-list"><button data-stat="forca">FORÇA (<span id="detailsForca">1-25</span>) <b>+</b></button><button>ENERGIA (<span id="detailsEnergia">50</span>)</button><button data-stat="vida">VIDA (<span id="detailsVida">100</span>) <b>+</b></button><button>ESQUIVA (<span id="detailsEsquiva">0,5%</span>)</button></div>
+    </section>
+    <section id="typeChart" class="type-chart" aria-hidden="true" aria-label="Tabela de tipos">
+      <button id="closeTypeChart" type="button" aria-label="Fechar">×</button>
+      <button id="openPokenet" class="tc-pokenet" type="button">📖 Poke-net</button>
+      <p id="typeChartLock" class="tc-lock" hidden>🔒 A tabela de tipos não pode ser usada no modo equipe nem no multiplayer.<br>A Poke-net continua liberada em qualquer modo.</p>
+      <div class="tc-body">
+        <div id="typeChartMain" class="tc-main" role="img"></div>
+        <div class="tc-boxes">
+          <div class="tc-box tc-adv"><h3>Vantagem</h3><div id="typeChartAdvantage" class="tc-list"></div></div>
+          <div class="tc-box tc-neu"><h3>Resistência</h3><div id="typeChartNeutral" class="tc-list"></div></div>
+          <div class="tc-box tc-dis"><h3>Desvantagem</h3><div id="typeChartDisadvantage" class="tc-list"></div></div>
+        </div>
+      </div>
+      <div class="tc-nav">
+        <button id="typeChartPrev" type="button">◀ Anterior</button>
+        <span id="typeChartCounter"></span>
+        <button id="typeChartNext" type="button">Próximo ▶</button>
+      </div>
+    </section>
+    <section id="pokenet" class="pokenet" aria-hidden="true" aria-label="Poke-net">
+      <header class="pn-top">
+        <div class="pn-hero">
+          <div class="pn-img"><img id="pnImg" alt=""></div>
+          <div class="pn-id"><small id="pnNum">#001</small><strong id="pnName">—</strong><span id="pnOwned"></span><button id="pnShiny" class="pn-shiny" type="button">✨ Ver shiny</button></div>
+        </div>
+        <div class="pn-search">
+          <input id="pnSearch" type="search" placeholder="Nome ou ID" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-label="Pesquisar Pokémon por nome ou ID">
+          <button id="pnSearchBtn" type="button" aria-label="Pesquisar">🔍</button>
+          <button id="pnPokedex" type="button" aria-label="Abrir a Pokédex" title="Pokédex">📕</button><button id="closePokenet" type="button" aria-label="Fechar Poke-net">×</button>
+          <ul id="pnSuggest" class="pn-suggest"></ul>
+        </div>
+      </header>
+      <nav class="pn-tabs" aria-label="Abas da Poke-net"><button id="pnTabInfo" type="button" class="ativa">📖 Pokémon</button><button id="pnTabRegiao" type="button">🗺️ Região</button><button id="pnTabMega" type="button">⚡ Megas e G-Max</button></nav>
+      <div id="pnMegas" class="pn-megas" hidden></div>
+      <div id="pnRegiao" class="pn-regiao" hidden>
+        <div id="pnRegiaoChips" class="pn-reg-chips"></div>
+        <div class="pn-reg-head"><strong id="pnRegiaoTitulo">—</strong><span id="pnRegiaoContagem"></span><div class="pn-reg-bar"><i id="pnRegiaoBarra"></i></div></div>
+        <div id="pnRegiaoGrade" class="pn-reg-grade"></div>
+      </div>
+      <div id="pnBody" class="pn-body">
+        <div class="pn-left">
+          <div class="pn-card pn-info"><div><h3>Tipos</h3><div id="pnTypes" class="tc-list"></div></div><div><h3>Raridade</h3><div id="pnRarity" class="pn-rarity"></div></div></div>
+          <div class="pn-card"><h3>Evoluções</h3><div id="pnEvoChain" class="pn-evo-chain"></div><div id="pnEvoStatus" class="pn-evo-status"></div></div>
+          <div class="pn-card pn-mega-card"><h3>⚡ Mega Evolução</h3><div id="pnMega" class="pn-mega"></div></div>
+        </div>
+        <div class="pn-right">
+          <div class="tc-box tc-adv"><h3>Vantagem <small>(acerta em cheio)</small></h3><div id="pnAdv" class="tc-list"></div></div>
+          <div class="tc-box tc-neu"><h3>Resistência <small>(recebe pouco dano)</small></h3><div id="pnRes" class="tc-list"></div></div>
+          <div class="tc-box tc-dis"><h3>Desvantagem <small>(recebe muito dano)</small></h3><div id="pnDis" class="tc-list"></div></div>
+        </div>
+      </div>
+      <nav class="pn-nav"><button id="pnPrev" type="button">◀ Anterior</button><span id="pnCounter"></span><button id="pnNext" type="button">Próximo ▶</button></nav>
+    </section>
+    <section id="pokedex" class="pokedex" aria-hidden="true" aria-label="Pokédex">
+      <header class="pd-top">
+        <div class="pd-title"><strong id="pdTitulo">📕 POKÉDEX</strong><span id="pdTotal">0 / 1025</span><div class="pd-bar pd-total"><i id="pdTotalBar"></i></div></div>
+        <button id="pdFilter" type="button" class="pd-filter">👁 Mostrar todos</button>
+        <button id="closePokedex" type="button" aria-label="Fechar Pokédex">×</button>
+      </header>
+      <nav id="pdTabs" class="pd-tabs" aria-label="Gerações"></nav>
+      <div id="pdReward" class="pd-reward"></div>
+      <div id="pdGrid" class="pd-grid"></div>
+    </section>
+    <aside class="inventory" aria-label="Inventário do jogador">
+      <h2>Inventário</h2>
+      <p class="inventory-subtitle">Seus Pokémon</p>
+      <div id="inventoryList" class="inventory-list"></div>
+      <button id="closeInventoryButton" type="button" aria-label="Fechar inventário">×</button>
+    </aside>
+
+    <section class="arena" aria-label="Campo de batalha Pokémon">
+      <div class="sun"></div>
+      <div class="cloud"></div>
+      <div class="hill left"></div>
+      <div class="hill right"></div>
+      <div class="ground"></div>
+
+      <div class="nameplate enemy">
+        <strong id="enemyName">...</strong>
+        <small id="enemyTrainerName" class="trainer-name"></small>
+        <small id="enemyType">Tipo: ...</small>
+        <div class="health-bar"><span id="enemyHealthBar"></span></div>
+        <small id="enemyHealthText">Vida: 0/0</small>
+        <div class="energy-bar"><span id="enemyEnergyBar"></span></div>
+        <small id="enemyEnergyText">Energia: 0/0</small>
+        <small id="enemyInfo">Pokémon da região</small>
+      </div>
+      <div class="nameplate player">
+        <strong id="playerName">...</strong>
+        <small id="playerType">Tipo: ...</small>
+        <div class="health-bar"><span id="playerHealthBar"></span></div>
+        <small id="playerHealthText">Vida: 0/0</small>
+        <div class="energy-bar"><span id="playerEnergyBar"></span></div>
+        <small id="playerEnergyText">Energia: 0/0</small>
+        <div class="xp-bar"><span id="playerXpBar"></span></div>
+        <small id="playerXpText">XP: 0/100</small>
+        <small id="playerInfo">Seu Pokémon</small>
+      </div>
+
+      <div class="platform enemy"></div>
+      <div class="platform player"></div>
+
+      <img class="pokemon enemy" id="enemySprite"
+        src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+        alt="Sprite animado do Pokémon adversário">
+      <img class="pokemon player" id="playerSprite"
+        src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+        alt="Sprite animado do seu Pokémon">
+      <div id="trainerEnemy" class="trainer-hud enemy"></div>
+      <div id="trainerMe" class="trainer-hud me"></div>
+    </section>
+
+    <footer class="controls">
+      <button id="honraButton" type="button" aria-label="Honra" title="Honra">🌐</button>
+      <button id="typeChartButton" type="button" aria-label="Tabela de tipos" title="Tabela de tipos">📛</button>
+      <div class="player-summary"><strong id="panelPlayerName">Pokémon</strong><span id="panelPlayerHealthSummary">Vida:
+          0/0</span><span id="panelPlayerLevel" style="background: rgb(0, 236, 106);">LEVEL 1</span></div>
+      <div class="player-bars">
+        <div class="stat-bar life-stat"><span id="panelPlayerHealthBar"></span><label id="panelPlayerHealth">Vida:
+            0/0</label></div>
+        <div class="stat-bar xp-stat"><span id="panelPlayerXpBar"></span><label id="panelPlayerXp">XP: 0/100</label>
+        </div>
+        <div class="stat-bar energy-stat"><span id="panelPlayerEnergyBar"></span><label id="panelPlayerEnergy">ENERGIA:
+            0/0</label></div>
+        <div class="panel-player-types" id="panelPlayerTypes" aria-label="Tipos do Pokémon"></div>
+      </div>
+      <div class="action-row">
+        <button id="menuButton" type="button">MENU</button>
+        <button id="inventoryButton" type="button">Inventário</button>
+        <button id="attackButton" type="button">Atacar!</button>
+        <button id="changeButton" type="button">Trocar Pokémon</button>
+        <button id="captureButton" type="button">Capturar</button>
+        <button id="attackButton2" type="button">ATAQUE 2</button>
+        <button id="skillButton2" type="button" style="display:none" title="Habilidade do slot 2">HABILIDADE 2</button>
+        <button id="skillButton3" type="button" style="display:none" title="Habilidade do slot 3">HABILIDADE 3</button>
+        <button id="duoButton" type="button" aria-label="Chamar parceiro" title="Chamar o parceiro para lutar junto">🪬</button>
+        <button id="megaButton" type="button" aria-label="Mega Evolução" title="Mega Evolução">MEGA 0/10</button>
+        <button id="attackButton3" type="button">TROCAR</button>
+        <button id="potionButton" type="button">ITENS</button>
+        <button id="giveUpButton" type="button">DESISTIR</button>
+      </div>
+      <p class="hint" id="statusText">Escolha atacar ou trocar os Pokémon.</p>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      try {
+        var n = (localStorage.getItem("pokemonPlayerName") || "").trim();
+        var el = document.getElementById("exitMenuSub");
+        if (el) el.textContent = n ? "Treinador " + n : "Escolha sua aventura";
+      } catch (_) {}
+    })();
+  </script>
+  <script src="principal/js/anti-copia.js?v=r0511a"></script>
+  <script src="principal/js/voltar.js?v=r0511b"></script>
+  <script src="principal/js/raridades.js?v=r0511a"></script>
+  <script src="principal/js/pokemons.js?v=rgb9tb"></script>
+  <script src="principal/js/matiz-shiny.js?v=rgb9"></script>
+  <script src="principal/js/regions.js?v=r0511ab"></script>
+  <script src="principal/js/pedras.js?v=r0511a"></script>
+  <script src="principal/js/skills.js?v=g1"></script>
+  <script src="principal/js/golpes-dados.js?v=g2"></script>
+  <script src="principal/js/golpes.js?v=g3c"></script>
+  <script src="principal/js/mt-antigas.js?v=a1"></script>
+  <script src="principal/js/mt.js?v=mt6"></script>
+  <script src="principal/js/honra.js?v=c2"></script>
+  <script src="principal/js/mp-logic.js?v=g2"></script>
+  <script src="principal/js/team-mode.js?v=rgb8b"></script>
+  <script src="principal/js/state.js?v=bal4"></script>
+  <script src="principal/js/pokemon-details.js?v=r0511g"></script>
+  <script src="principal/js/evolution-anim.js?v=r0511a"></script>
+  <script src="principal/js/inventory.js?v=rgb11b"></script>
+  <script src="principal/js/migracao-status.js?v=m3a"></script>
+  <script src="principal/js/filtro.js?v=r0511bcbc"></script>
+  <script src="principal/js/times.js?v=r0511a"></script>
+  <script src="principal/js/menus.js?v=c2"></script>
+  <script src="principal/js/battle.js?v=g4tb"></script>
+  <script src="principal/js/velocidade-real.js?v=e6"></script>
+  <script src="principal/js/estrategia.js?v=e6c"></script>
+  <script src="principal/js/extras.js?v=e7"></script>
+  <script src="principal/js/chuva.js?v=c1"></script>
+  <script src="principal/js/exclusivas.js?v=r0512a"></script>
+  <script src="principal/js/raid.js?v=r1114ab"></script>
+  <script src="principal/js/raid-treinador.js?v=t2"></script>
+  <script src="principal/js/dupla.js?v=r0511a"></script>
+  <script src="principal/js/mega.js?v=r1112bs"></script>
+  <script src="principal/js/mega-inimigo.js?v=r1113ab"></script>
+  <script src="principal/js/despertar.js?v=r1110a"></script>
+  <script src="principal/js/inimigo-status.js?v=pts350"></script>
+  <script src="principal/js/treinador-normal.js?v=tn15b"></script>
+  <script src="principal/js/desistir-cooldown.js?v=dc2b"></script>
+  <script src="principal/js/tutorial.js?v=tt1"></script>
+  <script src="principal/js/pocoes-tempo.js?v=r0511b"></script>
+  <script src="principal/js/conquistas.js?v=r0511b"></script>
+  <script src="principal/js/missoes.js?v=r0511a"></script>
+  <script src="principal/js/hunter.js?v=r0511c"></script>
+  <script src="principal/js/audio.js?v=r0512a"></script>
+  <script src="principal/js/main.js?v=r0511a"></script>
+  <script src="principal/js/mobile-only.js?v=2"></script>
+  <script src="principal/js/tela-cheia-auto.js?v=r0511b"></script>
+  <script src="principal/js/type-chart.js?v=r0511a"></script>
+  <script src="principal/js/pokenet.js?v=r0511as"></script>
+  <script src="principal/js/pokedex.js?v=r0511b"></script>
+  <script src="principal/js/piso.js?v=r0511a"></script>
+  <script src="principal/js/cenario.js?v=r0511a"></script>
+  <script src="principal/js/controle.js?v=sc3b"></script>
+  <script src="principal/js/offline-preload.js?v=off4s"></script>
+  <script>
+    setTimeout(function () {
+      if (document.documentElement.classList.contains("account-required") && !document.querySelector(".conta-modal.open")) {
+        alert("Não foi possível carregar o login. Verifique a internet e recarregue a página.");
+      }
+    }, 12000);
+  </script>
+  <script type="module" src="principal/js/conta.js?v=rec11"></script>
+  <script type="module" src="principal/js/treinador-mp.js?v=m4"></script>
+  <script type="module" src="principal/js/firebase-multiplayer.js?v=g9bb"></script>
+  <script type="module" src="principal/js/raid-dupla.js?v=g5t"></script>
+  <script type="module" src="principal/js/espera.js?v=r0511a"></script>
+  <script type="module" src="principal/js/trade.js?v=espera2"></script>
+  <script type="module" src="principal/js/admin-sync.js?v=ev3b"></script>
+  <script type="module" src="principal/js/eventos.js?v=ev3"></script>
+  <script type="module" src="principal/js/jogadores.js?v=rgb13"></script>
+  <script type="module" src="principal/js/hunter-rank.js?v=r0511b"></script>
+  <script type="module" src="principal/js/hunter-semanal.js?v=r0511b"></script>
+  <script type="module" src="principal/js/feedback.js?v=r0511a"></script>
+</body>
+
+</html>
