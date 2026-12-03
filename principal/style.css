@@ -3955,7 +3955,7 @@ input::selection, textarea::selection { background: rgba(80, 140, 255, .45); }
 }
 #exitMenu #tradeButton, #exitMenu #achievementsButton { align-self: stretch; justify-content: center !important; }
 #exitMenu #extrasButton {
-  grid-column: 1 / -1; grid-row: 7;
+  grid-column: 1; grid-row: 7;
   --c: #a78bfa; --cs: rgba(167,139,250,.28); --cg: #3b2a6b;
   flex: none !important; width: auto !important;
   flex-direction: row !important; justify-content: flex-start !important;
@@ -5511,3 +5511,23 @@ button.ev-caixa-top:focus-visible { outline: 2px solid #ffd54a; outline-offset: 
 
 /* Emoji dos itens (poções) nos modais de ITENS do duelo e da raid em dupla */
 .mp-choice .item-emoji { display: block; font-style: normal; font-size: 30px; line-height: 1.15; margin: 0 auto 2px; font-family: "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif; }
+
+
+/* SAIR (menu principal, ao lado de EXTRAS) */
+#exitMenu #sairJogoButton {
+  grid-column: 2; grid-row: 7;
+  --c: #f87171; --cs: rgba(248,113,113,.28); --cg: #5a1f2a;
+  flex: none !important; width: auto !important;
+  flex-direction: row !important; justify-content: center !important;
+  gap: 12px !important; padding: 6px 18px !important;
+  min-height: clamp(40px, 11.5vh, 58px) !important;
+  font-size: clamp(11px, 2.9vh, 15px) !important;
+  letter-spacing: 2.5px;
+}
+#exitMenu #sairJogoButton::before { content: "⏻"; font-size: clamp(18px, 4.6vh, 26px); width: 1.3em; text-align: center; }
+@media (orientation: portrait) and (max-width: 600px) {
+  #exitMenu #sairJogoButton { min-height: 64px !important; padding: 6px 12px !important; gap: 10px !important; letter-spacing: 1.5px; font-size: 12px !important; }
+}
+/* SAIR (tela de login, abaixo de ENTRAR) */
+.conta-box .mp-actions { flex-direction: column; align-items: center; }
+.conta-box .mp-actions #cSair, .account-box .mp-actions #cSair { background: #c0392b; color: #fff; }

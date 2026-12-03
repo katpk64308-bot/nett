@@ -199,11 +199,12 @@ function telaLogin(aba = "entrar", erro = "") {
       <label class="conta-ver"><input type="checkbox" id="cVer"> Mostrar senha</label>
       ${criar ? `<p class="conta-aviso">O login serve só para entrar e ninguém vê. Anote login e senha: como não há e-mail, não dá para recuperar a senha.</p>` : ""}
       <p class="conta-erro" style="color:#ff9a9a" id="cErro" role="alert">${esc(erro)}</p>
-      <div class="mp-actions"><button type="submit" id="cOk">${criar ? "CRIAR CONTA" : "ENTRAR"}</button></div>
+      <div class="mp-actions"><button type="submit" id="cOk">${criar ? "CRIAR CONTA" : "ENTRAR"}</button><button type="button" id="cSair">SAIR</button></div>
     </form></div>`;
   abrir(modal);
   modal.querySelectorAll("[data-aba]").forEach((b) => { b.onclick = () => telaLogin(b.dataset.aba); });
   ligarVerSenha(modal);
+  $("#cSair", modal).onclick = () => (window.pkSairJogo ? window.pkSairJogo() : window.close());
   const msg = (m) => { $("#cErro", modal).textContent = m; };
   $("form", modal).onsubmit = async (ev) => {
     ev.preventDefault();
@@ -217,6 +218,7 @@ function telaLogin(aba = "entrar", erro = "") {
       if (senha !== $("#cSenha2", modal).value) return msg("As duas senhas não são iguais.");
     }
     btn.disabled = true; msg("");
+    try { sessionStorage.setItem("pkEntrou", "1"); } catch (_) {}
     try {
       if (criar) await criarConta(login, limparNome($("#cNome", modal).value), senha);
       else { await signInWithEmailAndPassword(auth, emailDe(login), senha); msg("Entrando..."); }
@@ -340,6 +342,10 @@ async function abrirSessao(user) {
 }
 
 onAuthStateChanged(auth, (user) => {
+  // Toda vez que o site é aberto (nova aba/visita), começa na tela de login/cadastro
+  let jaEntrou = true;
+  try { jaEntrou = sessionStorage.getItem("pkEntrou") === "1"; } catch (_) {}
+  if (user && !jaEntrou) { uid = null; emSessao = null; telaLogin(); signOut(auth).catch(() => {}); return; }
   if (!user) { uid = null; emSessao = null; telaLogin(); return; }
   if (registrando) return;
   iniciarSessao(user);
