@@ -521,6 +521,14 @@ async function sairDaConta() {
   location.reload();
 }
 
+// Salva o progresso na nuvem (usado pelo botão SAIR). true = salvo (ou nada a salvar).
+window.pkSalvarAgora = async function () {
+  if (!uid) return true;
+  for (let i = 0; i < 40 && enviando; i++) await dormir(200);
+  const r = await enviar(false);
+  return r === "ok" || r === "igual";
+};
+
 document.getElementById("menuConfig")?.addEventListener("click", abrirPainelConta);
 document.getElementById("contaExtrasButton")?.addEventListener("click", abrirPainelConta);
 window.contaAbrirPainel = abrirPainelConta;

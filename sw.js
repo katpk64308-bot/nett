@@ -6,7 +6,7 @@
  */
 const CACHE_VERSION = "v1";
 const CACHE_SPRITES = "pk-sprites-" + CACHE_VERSION; // o mesmo nome é usado em offline-preload.js
-const CACHE_APP = "pk-app-v122"; // v2: limpa cópias antigas dos scripts (versão velha do hunter.js etc.)
+const CACHE_APP = "pk-app-v123"; // v2: limpa cópias antigas dos scripts (versão velha do hunter.js etc.)
 
 const HOSTS_CACHE_FIRST = [
   "raw.githubusercontent.com",
